@@ -113,12 +113,14 @@ export function WishListsContextProvider({ children }) {
         const existingList = lists?.find(list => list.id === id)
         //ooks are already cached, dont call again
         if (!token || (existingList?.books && !force)) return;
+        console.log("We were FORCED!");
         setError(null);
         try {
             const books = await apiFetch(`/api/wishlists/list/${wishlist_id}`, {
                 token,
                 method: "GET",
             })
+            console.log("Ok we made the request to /api/wishlists/list/{list_id}")
             setLists(prev => (prev ?? [])
                 //use some property shorthand to name the field after the variable "books"
                 .map(list =>

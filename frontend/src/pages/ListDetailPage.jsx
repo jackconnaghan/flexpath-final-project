@@ -10,6 +10,7 @@ import UpdateReviewModalComponent from "../components/UpdateReviewModalComponent
 import { useWishLists } from "../contexts/WishListsContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useReviews } from "../contexts/ReviewsContext";
 
 export default function ListDetailPage() {
     return (
@@ -38,6 +39,8 @@ function ListDetails() {
     const [localError, setLocalError] = useState(null);
     // const [bookReviews, setBookReviews] = useState(null);
 
+    const { createReview, deleteReview, updateReviewText} = useReviews();
+
     const [reviewUpdateModalOpen, setReviewUpdateModalOpen] = useState(false);
 
     const [selectedBookId, setSelectedBookId] = useState(0);
@@ -56,7 +59,7 @@ function ListDetails() {
         setSelectedBookId(book_id)
         setSelectedReviewId(review_id);
         setSelectedReviewText(review_text);
-        setSelectedReviewPublic(is_public)
+        setSelectedReviewPublic(is_public);
         setReviewUpdateModalOpen(true);
     }
 
@@ -68,49 +71,40 @@ function ListDetails() {
         setSelectedBookId(book_id)
         setSelectedReviewId(null);
         setSelectedReviewText("");
+        setSelectedReviewPublic(false);
         setReviewUpdateModalOpen(true);
     }
 
     async function removeReviewFromBook(book_id, review_id) {
-        const answer = await apiFetch(`/api/reviews/delete/${review_id}`, { method: "DELETE" });
-        // setBooksInList((previousList) =>
-        //     //maps through the previousList 
-        //     previousList.map((p) =>
-        //         //takes the id of the list and matches the book_id,
-        //         //then copies everything in book BUT sets review_id and review_text to null
-        //         p.id === book_id ? { ...p, review_id: null, review_text: null } : p
-        //     ));
+        // const answer = await apiFetch(`/api/reviews/delete/${review_id}`, { method: "DELETE" });
+        const answer = await deleteReview(review_id);
+        await loadBooksInList(listId, { force: true });
         return answer;
     }
 
     async function updateReview(book_id, review_id, new_review_text, is_public) {
-        const answer = await apiFetch(`/api/reviews/update/${review_id}`,
-            { method: "PUT", body: { review_text: new_review_text, is_public: is_public } });
-        // setBooksInList((previousList) =>
-        //     previousList.map((p) =>
-        //         p.id === book_id ? { ...p, review_text: new_review_text } : p
-        //     ));
+        // const answer = await apiFetch(`/api/reviews/update/${review_id}`,
+        //     { method: "PUT", body: { review_text: new_review_text, is_public: is_public } });
+        const answer = await updateReviewText(review_id, new_review_text, is_public);
+        await loadBooksInList(listId, { force: true });
         return answer;
     }
 
-    async function createReview(book_id, review_text, is_public) {
-        const answer = await apiFetch(`/api/reviews/create`, {
-            method: "POST",
-            //use star_rating because backend expects one SOMEwhere
-            body: { book_id: book_id, review_text: review_text, star_rating: 1, is_public: is_public },
-        });
-        // setBooksInList((previousList) =>
-        //     previousList.map((p) =>
-        //         p.id === book_id ? { ...p, review_id: answer.id, review_text: answer.review_text } : p
-        //     )
-        // );
+    async function createNewReview(book_id, review_text, is_public) {
+        // const answer = await apiFetch(`/api/reviews/create`, {
+        //     method: "POST",
+        //     //use star_rating because backend expects one SOMEwhere
+        //     body: { book_id: book_id, review_text: review_text, star_rating: 1, is_public: is_public },
+        // });
+        const answer = await createReview(book_id, review_text, is_public);
+        await loadBooksInList(listId, { force: true });
         return answer;
     }
 
     useEffect(() => {
         if (lists === null) loadLists();
         else loadBooksInList(listId);
-    }, [listId, lists]);
+    }, [listId, lists, booksInList]);
 
     // console.log(`list stuff:`, list);
 
@@ -136,7 +130,6 @@ function ListDetails() {
                         <ErrorBoundary error={localError}>
                             {books?.length > 0 &&
                                 <div className="extend-under-navbar">
-                                    <h1>listId: {listId}</h1>
                                     <table className="table w-auto">
                                         <thead>
                                             <tr>
@@ -163,13 +156,17 @@ function ListDetails() {
                                                     <td>{book.title}</td>
                                                     <td>{book.author}</td>
                                                     <td>{book.review_text}</td>
-                                                    <td>{book.is_public}</td>
+                                                    <td>{book.is_public
+                                                        ? "Public"
+                                                        : "Private"}</td>
                                                     <td>
                                                         {book.review_id ?
-                                                            <button type="button" onClick={() => openReviewUpdateModal(book.id, book.review_id, book.review_text)}>Edit Review</button>
+                                                            <button type="button" onClick={() => openReviewUpdateModal(book.id, book.review_id, book.review_text, book.is_public)}>Edit Review</button>
                                                             : <button type="button" onClick={() => openReviewCreateModal(book.id)}>Write a Review...</button>}
                                                     </td>
+                                                    <p>{JSON.stringify(book)}</p>
                                                 </tr>
+                                                
                                             ))}
 
                                         </tbody>
@@ -187,7 +184,7 @@ function ListDetails() {
                     is_public={selectedReviewPublic}
                     openModal={openReviewUpdateModal}
                     closeModal={closeReviewModal}
-                    create={createReview}
+                    create={createNewReview}
                     update={updateReview}
                     remove={removeReviewFromBook} /> : null
             }

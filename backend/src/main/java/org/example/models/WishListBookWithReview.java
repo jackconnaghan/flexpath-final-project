@@ -9,6 +9,8 @@ public record WishListBookWithReview(
         String isbn13,
         Integer pages,
         String review_text,
-        Long review_id
+        Long review_id,
+        boolean is_public
 //        Integer star_rating
-) {}
+) {
+}

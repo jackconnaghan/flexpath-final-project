@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { apiFetch } from '../logic/api';
 import { useSearchParams } from 'react-router-dom';
+import { useWishLists } from './WishListsContext';
 
 //this is a fallback 
 //and is NEVER used inside the provider (where you intent to use it)
@@ -15,6 +16,7 @@ export function ReviewsContextProvider({ children }) {
     const [publicReviews, setPublicReviews] = useState({});
     const [personalReviews, setPersonalReviews] = useState(null);
     const { username, token } = useAuth()
+    const { lists, loadBooksInList } = useWishLists();
     //context state for refilling search params
     const [lastQuery, setLastQuery] = useState(null);
     const [results, setResults] = useState(null);
@@ -149,21 +151,6 @@ export function ReviewsContextProvider({ children }) {
             setError(err);
         }
     }
-
-
-
-
-    // async function filterToUserReviews() {
-    //     setError(null);
-    //     setLoading(false);
-    //     try {
-    //         const response = await apiFetch(`/api/reviews/mine`, { token: token });
-
-    //     } catch (err) {
-    //         setError(err);
-    //     }
-
-    // }
 
     return (
         <ReviewsContext.Provider value={{ results, loading, error, publicReviews, loadAllPublicReviewsForBook, retrieveAllPublicReviewsForBook, updateReviewText, createReview, deleteReview, loadAllPersonalReviews, retrieveAllPersonalReviews, personalReviews }}>

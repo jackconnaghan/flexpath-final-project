@@ -48,8 +48,8 @@ export default function UpdateReviewModalComponent({ selectedRow, book_id, openM
         setLoading(false);
         try {
             if (review_id) {
-                await updateReviewText(review_id, text, isPublic);
-                setBookReview(book_id, { review_id, review_text: text, isPublic });
+                await updateReviewText(review_id, text, is_public);
+                setBookReview(book_id, { review_id, review_text: text, is_public: is_public });
             } else {
                 const created = await createReview(book_id, text, is_public);
                 setBookReview(book_id, { review_id: created.id, review_text: created.review_text, is_public: created.is_public });

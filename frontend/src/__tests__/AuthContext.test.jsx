@@ -38,6 +38,7 @@ describe("AuthContext", () => {
         expect(screen.getByText("user: admin")).toBeTruthy();
         expect(screen.getByText("roles: USER")).toBeTruthy();
         expect(sessionStorage.getItem("username")).toBe("admin");
+        //test contribution 11/25
     });
 
     test("logout clears state and sessionStorage", () => {

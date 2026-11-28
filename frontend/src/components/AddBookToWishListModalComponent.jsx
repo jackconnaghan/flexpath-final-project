@@ -17,8 +17,9 @@ export default function AddBookToWishListModalComponent({ setSelectedRow, select
 
     const [error, setError] = useState(null);
     const [selectedList, setSelectedList] = useState("");
+    const [newListInput, setNewListInput] = useState("");
 
-    const { lists, loadLists, addBookToList } = useWishLists();
+    const { lists, loadLists, addBookToList, addList } = useWishLists();
 
     const [okay, setOkay] = useState(false);
 
@@ -47,16 +48,6 @@ export default function AddBookToWishListModalComponent({ setSelectedRow, select
         if (lists === null) loadLists();
     }, []);
 
-    // function determineStatusCodeError(status) {
-
-    //     console.log("status:", status, typeof status);
-    //     switch (status) {
-    //         case 201: return "Good to go!";
-    //         case 409: return "Book already exists in that list, gorplading."
-    //         default: return "Not good!";
-    //     }
-    // }
-
     //ensures we don't show something that doesn't exist
     if (!selectedRow) return null;
 
@@ -75,6 +66,7 @@ export default function AddBookToWishListModalComponent({ setSelectedRow, select
 
                 <label>
                     Lists:
+                    {lists.length > 0 ?
                     <select
                         value={selectedList}
 
@@ -87,6 +79,15 @@ export default function AddBookToWishListModalComponent({ setSelectedRow, select
                             return (<option key={item.id} value={item.id}>{item.list_title}</option>)
                         })}
                     </select>
+                    : <>
+                    <p className="text-warn">You don't have any lists, plogurp...</p>
+                    <input 
+                    value={newListInput}
+                    onChange={(e) => setNewListInput(e.target.value)}
+                    placeholder="Type a title..."></input>
+                    <button type="button" disabled={!newListInput.trim()} onClick={() => (addList(newListInput))}>Create New List</button>
+                    </>
+                    }
                 </label>
                 <div className="row">
                     <button className="col-auto m-2" disabled={!selectedList} type="submit">Add to Selected List</button>
