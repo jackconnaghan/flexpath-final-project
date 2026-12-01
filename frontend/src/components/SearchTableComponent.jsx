@@ -15,7 +15,9 @@ import AddBookToWishListModalComponent from "./AddBookToWishListModalComponent";
 import RevealOnAuth from "./RevealOnAuth";
 import { useWishLists } from "../contexts/WishListsContext";
 import { useReviews } from "../contexts/ReviewsContext";
+import { useBooks } from "../contexts/BooksContext";
 import BookReviewsModal from "./BookReviewsModal";
+import RevealOnAdminRole from "./RevealOnAdminRole";
 
 export default function SearchTableComponent({ response }) {
 
@@ -43,6 +45,8 @@ export default function SearchTableComponent({ response }) {
 
     const { lists, addBookToList } = useWishLists();
     const { retrieveAllPublicReviewsForBook } = useReviews();
+
+    const { deleteBook } = useBooks();
 
     function openModal(item) {
         setSelectedRow(item);
@@ -107,7 +111,10 @@ export default function SearchTableComponent({ response }) {
             <table className="table container-fluid px-0 table-striped w-100%">
                 <thead>
                     <tr>
-                        <RevealOnAuth role="ROLE_USER">
+                        <RevealOnAdminRole role="ADMIN">
+                            <th></th>
+                        </RevealOnAdminRole>
+                        <RevealOnAuth role="USER">
                             <th></th>
                         </RevealOnAuth>
                         <th></th>
@@ -121,6 +128,16 @@ export default function SearchTableComponent({ response }) {
                         response.map(item => (
                             //pass the iterator at the top level
                             <tr className="col" key={item["id"]}>
+                                <RevealOnAdminRole role="ADMIN">
+                                    <td>
+                                        <button type="link" className="col" onClick={(e) => {
+                                            e.preventDefault();
+                                            deleteBook(item);
+                                        }}>
+                                            DELETE
+                                        </button>
+                                    </td>
+                                </RevealOnAdminRole>
                                 <RevealOnAuth role="USER">
                                     <td>
                                         <button type="link" className="col" onClick={(e) => {
@@ -157,7 +174,7 @@ export default function SearchTableComponent({ response }) {
                     )}
                 </tbody>
             </table>
-            {reviewOpen && selectedRow && <BookReviewsModal selectedRow={selectedRow} closeModal={closeReviewModal}/>}
+            {reviewOpen && selectedRow && <BookReviewsModal selectedRow={selectedRow} closeModal={closeReviewModal} />}
         </div>
     );
 }

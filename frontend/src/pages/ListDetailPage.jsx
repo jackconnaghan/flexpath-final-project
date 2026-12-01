@@ -130,7 +130,7 @@ function ListDetails() {
                         <ErrorBoundary error={localError}>
                             {books?.length > 0 &&
                                 <div className="extend-under-navbar">
-                                    <table className="table w-auto">
+                                    <table className="table table-striped w-auto">
                                         <thead>
                                             <tr>
                                                 <th></th>
@@ -153,10 +153,10 @@ function ListDetails() {
                                                         }}>Remove From List</button>
                                                     </td>
 
-                                                    <td>{book.title}</td>
+                                                    <td className="col-auto">{book.title}</td>
                                                     <td>{book.author}</td>
-                                                    <td>{book.review_text}</td>
-                                                    <td>{book.is_public
+                                                    <td className="col-5">{book.review_text}</td>
+                                                    <td>{book.is_public === true
                                                         ? "Public"
                                                         : "Private"}</td>
                                                     <td>
@@ -164,7 +164,7 @@ function ListDetails() {
                                                             <button type="button" onClick={() => openReviewUpdateModal(book.id, book.review_id, book.review_text, book.is_public)}>Edit Review</button>
                                                             : <button type="button" onClick={() => openReviewCreateModal(book.id)}>Write a Review...</button>}
                                                     </td>
-                                                    <p>{JSON.stringify(book)}</p>
+                                                    {/* <p>{JSON.stringify(book)}</p> */}
                                                 </tr>
                                                 
                                             ))}
@@ -186,7 +186,8 @@ function ListDetails() {
                     closeModal={closeReviewModal}
                     create={createNewReview}
                     update={updateReview}
-                    remove={removeReviewFromBook} /> : null
+                    remove={removeReviewFromBook} /> 
+                : null
             }
         </>
 

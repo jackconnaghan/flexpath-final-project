@@ -44,7 +44,7 @@ export default function ListsComponent({ children }) {
                 </>
             ) : lists?.length === 0 ? (
                 <>
-                    <h3>You don't have any lists. Create one with the button below.</h3>
+                    <h3>You don't have any lists. Create one with the button above.</h3>
                 </>
             ) : (
                 <table className="table w-auto table-striped">

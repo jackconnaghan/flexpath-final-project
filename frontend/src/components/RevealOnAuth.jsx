@@ -9,7 +9,7 @@ import { Navigate, useLocation } from "react-router-dom";
 export default function RevealOnAuth({ children, role }) {
     // const status = useAuthStore((s) => s.status);
     // const user = useAuthStore((s) => s.user);
-    const { isLoggedIn, roles } = useAuth();
+    const { isLoggedIn } = useAuth();
     const location = useLocation();
 
 
