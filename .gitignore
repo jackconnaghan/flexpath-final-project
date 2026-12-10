@@ -27,3 +27,5 @@ dist-ssr
 
 backend/.idea
 backend/target
+#keep this here so your password remains consistent for mac vs pc builds (mysql databases have different passwords)
+backend/src/main/resources/application.properties
