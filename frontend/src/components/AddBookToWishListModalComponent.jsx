@@ -66,7 +66,7 @@ export default function AddBookToWishListModalComponent({ setSelectedRow, select
 
                 <label>
                     Lists:
-                    {lists.length > 0 ?
+                    {lists?.length > 0 ?
                     <select
                         value={selectedList}
 

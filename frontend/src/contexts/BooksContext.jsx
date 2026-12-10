@@ -99,8 +99,28 @@ export function BooksContextProvider({ children }) {
         }
     }
 
+    //fails if user is not ADMIN role (token check)
+    async function deleteBook(book) {
+        setError(null);
+        setLoading(true);
+        try {
+            const response = await apiFetch(`/api/books/delete/${book.id}`, {
+                token,
+                method: "DELETE",
+            });
+            setLastQuery(null);
+            setResults(null);
+            return response;
+        } catch (err) {
+            setError(err);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    }
+
     return (
-        <BooksContext.Provider value={{ results, loading, error, searchBooks, addBook, onSearch }}>
+        <BooksContext.Provider value={{ results, loading, error, searchBooks, addBook, onSearch, deleteBook }}>
             {children}
         </BooksContext.Provider>
     );

@@ -91,7 +91,7 @@ public class BookController {
     }
 
     @DeleteMapping("/delete/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public int deleteBookById(@PathVariable Long id) {
 
         return bookDao.deleteBookById(id);
